@@ -35,9 +35,27 @@ class PagesWebsiteController extends Controller
     public function index(Request $request)
     {
         $data = PageWebsite::orderByDesc('id');
+
+        if ($request->filled('search')) {
+            $keyword = $request->input('search');
+            $data->where(function ($query) use ($keyword) {
+                $query->where('title', 'like', '%' . $keyword . '%')
+                    ->orWhere('slug', 'like', '%' . $keyword . '%');
+            });
+        }
+
+        $status = $request->input('status', 'all');
+        if ($status === 'active') {
+            $data->where('is_active', true);
+        } elseif ($status === 'inactive') {
+            $data->where('is_active', false);
+        }
+
         $data = $data->paginate(10);
+
         return view('pageswebsite::pagewebsites.index', compact(
-            'data'
+            'data',
+            'status'
         ));
     }
 

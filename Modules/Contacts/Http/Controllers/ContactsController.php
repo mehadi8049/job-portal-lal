@@ -54,9 +54,17 @@ class ContactsController extends Controller
                     ->orWhere('subject', 'like', '%' . $keyword . '%');
             });
         }
+
+        $filter = $request->input('filter', 'all');
+        if ($filter === 'unread') {
+            $query->where('is_readed', false);
+        } elseif ($filter === 'read') {
+            $query->where('is_readed', true);
+        }
+
         $data = $query->paginate(10);
 
-        return view('contacts::contacts.index', compact('data'));
+        return view('contacts::contacts.index', compact('data', 'filter'));
     }
 
     public function destroy(Request $request, $id)

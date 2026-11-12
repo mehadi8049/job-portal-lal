@@ -7,6 +7,11 @@
     <form method="get" action="" class="navbar-search mr-4">
         <div class="input-group">
             <input type="text" name="search" value="{{ \Request::get('search', '') }}" class="form-control bg-light border-0 small" placeholder="@lang('Search contact')" aria-label="Search" aria-describedby="basic-addon2">
+            <select name="filter" class="form-control bg-light border-0 small" style="max-width: 140px;">
+                <option value="all" {{ ($filter ?? 'all') === 'all' ? 'selected' : '' }}>@lang('All messages')</option>
+                <option value="unread" {{ ($filter ?? '') === 'unread' ? 'selected' : '' }}>@lang('Unread')</option>
+                <option value="read" {{ ($filter ?? '') === 'read' ? 'selected' : '' }}>@lang('Read')</option>
+            </select>
             <div class="input-group-append">
                 <button class="btn btn-primary" type="submit">
                     <i class="fas fa-search fa-sm"></i>

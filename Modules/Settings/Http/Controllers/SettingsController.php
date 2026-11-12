@@ -13,6 +13,7 @@ use Modules\Jobs\Entities\Company;
 use Modules\Jobs\Entities\Industry;
 use Modules\Jobs\Entities\OwnershipType;
 use Modules\Jobs\Entities\Job;
+use Modules\Jobs\Entities\JobApplicant;
 use Modules\Saas\Entities\Package;
 
 use Modules\User\Entities\User;
@@ -27,27 +28,113 @@ class SettingsController extends Controller
 
     public function dashboard(Request $request)
     {
-        $total_employers = User::employer()->count();
+        $total_employers  = User::employer()->count();
         $total_candidates = User::candidate()->count();
+        $total_users      = $total_employers + $total_candidates;
 
-        $data_jobs = Job::orderBy('created_at', 'DESC');
-        $total_jobs = $data_jobs->count();
-        $recent_20_jobs = $data_jobs->take(20)->get();
+        $total_jobs    = Job::count();
+        $active_jobs   = Job::where('is_active', 1)->count();
+        $featured_jobs = Job::where('is_featured', 1)->count();
+        $draft_jobs    = Job::where('status', 'draft')->count();
 
-        $data_companies = Company::orderBy('created_at', 'DESC');
-        $total_companies = $data_companies->count();
-        $recent_20_companies = $data_companies->take(20)->get();
+        $recent_20_jobs = Job::with(['company', 'city'])
+            ->orderBy('created_at', 'DESC')
+            ->take(20)
+            ->get();
 
+        $total_companies = Company::count();
+
+        $recent_20_companies = Company::with('city')
+            ->orderBy('created_at', 'DESC')
+            ->take(20)
+            ->get();
+
+        $total_applicants = JobApplicant::count();
+
+        $rawStatusCounts = JobApplicant::selectRaw('status, COUNT(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
+
+        $statusCounts = collect(JobApplicant::STATUSES)
+            ->mapWithKeys(function ($status) use ($rawStatusCounts) {
+                return [$status => (int) ($rawStatusCounts[$status] ?? 0)];
+            });
+
+        $pending_review = $statusCounts['pending'] + $statusCounts['reviewed'];
+        $shortlisted    = $statusCounts['shortlisted'];
+        $interviews     = $statusCounts['interview'];
+        $hired          = $statusCounts['approved'];
+        $rejected       = $statusCounts['rejected'];
+
+        $new_applicants = JobApplicant::where('created_at', '>=', now()->subDays(7))->count();
+        $new_users      = User::where('created_at', '>=', now()->subDays(7))->count();
+        $new_jobs       = Job::where('created_at', '>=', now()->subDays(7))->count();
+        $new_companies  = Company::where('created_at', '>=', now()->subDays(7))->count();
+
+        $response_rate = $total_applicants > 0
+            ? (int) round((($total_applicants - $pending_review) / $total_applicants) * 100)
+            : 0;
+
+        $hire_rate = $total_applicants > 0
+            ? (int) round(($hired / $total_applicants) * 100)
+            : 0;
+
+        $trendStart = now()->subDays(13)->startOfDay();
+
+        $trendRows = JobApplicant::where('created_at', '>=', $trendStart)
+            ->selectRaw('DATE(created_at) as day, COUNT(*) as total')
+            ->groupBy('day')
+            ->pluck('total', 'day');
+
+        $applicationTrend = collect(range(13, 0))->map(function ($daysAgo) use ($trendRows) {
+            $date = now()->subDays($daysAgo);
+            $key  = $date->toDateString();
+
+            return [
+                'label' => $date->format('d M'),
+                'total' => (int) ($trendRows[$key] ?? 0),
+            ];
+        })->values();
+
+        $topCompanies = Company::withCount('jobs')
+            ->orderByDesc('jobs_count')
+            ->limit(5)
+            ->get();
+
+        $recentApplicants = JobApplicant::with(['jobDetail.company'])
+            ->orderBy('created_at', 'DESC')
+            ->limit(6)
+            ->get();
 
         return view(
             'settings::settings.dashboard',
             compact(
                 'total_employers',
                 'total_candidates',
+                'total_users',
                 'total_jobs',
+                'active_jobs',
+                'featured_jobs',
+                'draft_jobs',
                 'recent_20_jobs',
                 'total_companies',
-                'recent_20_companies'
+                'recent_20_companies',
+                'total_applicants',
+                'statusCounts',
+                'pending_review',
+                'shortlisted',
+                'interviews',
+                'hired',
+                'rejected',
+                'new_applicants',
+                'new_users',
+                'new_jobs',
+                'new_companies',
+                'response_rate',
+                'hire_rate',
+                'applicationTrend',
+                'topCompanies',
+                'recentApplicants'
             )
         );
     }

@@ -198,6 +198,8 @@
     </div>
 </div>
 
+@include('banner::partials.banners', ['position' => 'job_detail_bottom'])
+
 <div class="modal fade" id="applyModal" tabindex="-1" role="dialog" aria-labelledby="createModalLabel" aria-hidden="true">
     <div class="modal-dialog" role="document">
         <div class="modal-content">

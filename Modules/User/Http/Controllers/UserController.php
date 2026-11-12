@@ -28,14 +28,23 @@ class UserController extends Controller
         $data = User::query();
 
         if ($request->filled('search')) {
-            $data->where('name', 'like', '%' . $request->search . '%')
-                ->orWhere('email', 'like', '%' . $request->search . '%');
+            $keyword = $request->input('search');
+            $data->where(function ($query) use ($keyword) {
+                $query->where('name', 'like', '%' . $keyword . '%')
+                    ->orWhere('email', 'like', '%' . $keyword . '%');
+            });
+        }
+
+        $role = $request->input('role', 'all');
+        if (in_array($role, ['admin', 'employer', 'candidate'], true)) {
+            $data->where('role', $role);
         }
 
         $data = $data->paginate(10);
 
         return view('user::users.index', compact(
-            'data'
+            'data',
+            'role'
         ));
     }
 

@@ -133,6 +133,7 @@
             </div>
         </div>
     </section>
+    @include('banner::partials.banners', ['position' => 'jobs_top'])
     <section class="">
         <div class="container">
             <div class="row mb-4">

@@ -3,7 +3,22 @@
 @section('content')
     <div class="d-sm-flex align-items-center justify-content-between mb-2">
         <h1 class="h3 mb-4 text-gray-800">@lang('Quick Links')</h1>
-        <div class="ml-auto d-sm-flex">
+        <div class="ml-auto d-sm-flex align-items-center">
+            <form method="get" action="" class="navbar-search mr-2 mb-2 mb-sm-0">
+                <div class="input-group">
+                    <input type="text" name="search" value="{{ \Request::get('search', '') }}" class="form-control bg-light border-0 small" placeholder="@lang('Search quick link')" aria-label="Search">
+                    <select name="status" class="form-control bg-light border-0 small" style="max-width: 140px;">
+                        <option value="all" {{ ($status ?? 'all') === 'all' ? 'selected' : '' }}>@lang('All status')</option>
+                        <option value="active" {{ ($status ?? '') === 'active' ? 'selected' : '' }}>@lang('Active')</option>
+                        <option value="inactive" {{ ($status ?? '') === 'inactive' ? 'selected' : '' }}>@lang('Inactive')</option>
+                    </select>
+                    <div class="input-group-append">
+                        <button class="btn btn-primary" type="submit">
+                            <i class="fas fa-search fa-sm"></i>
+                        </button>
+                    </div>
+                </div>
+            </form>
             <a href="{{ route('quick-link.create') }}" class="btn btn-success">
                 <i class="fas fa-plus"></i> @lang('Create Quick Link')
             </a>

@@ -125,6 +125,7 @@
                         @endforeach
                     </ul>
                 </div>
+                @include('banner::partials.banners', ['position' => 'home_sidebar', 'limit' => 1, 'embedded' => true])
             </div>
 
         </div>

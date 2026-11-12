@@ -4,7 +4,25 @@
 
 <div class="d-sm-flex align-items-center justify-content-between mb-4">
     <h1 class="h3 mb-0 text-gray-800">@lang('Resumecv templates')</h1>
-    <a href="{{ route('settings.resumecvtemplate.create') }}" class="btn btn-sm btn-success shadow-sm"><i class="fas fa-plus fa-sm text-white-50"></i> @lang('Create')</a>
+    <div class="ml-auto d-sm-flex align-items-center">
+        <form method="get" action="" class="navbar-search mr-2 mb-2 mb-sm-0">
+            <div class="input-group">
+                <input type="text" name="search" value="{{ \Request::get('search', '') }}" class="form-control bg-light border-0 small" placeholder="@lang('Search template')" aria-label="Search">
+                <select name="category_id" class="form-control bg-light border-0 small" style="max-width: 180px;">
+                    <option value="">@lang('All categories')</option>
+                    @foreach(($categories ?? []) as $category)
+                        <option value="{{ $category->id }}" {{ (string) ($categoryId ?? '') === (string) $category->id ? 'selected' : '' }}>{{ $category->name }}</option>
+                    @endforeach
+                </select>
+                <div class="input-group-append">
+                    <button class="btn btn-primary" type="submit">
+                        <i class="fas fa-search fa-sm"></i>
+                    </button>
+                </div>
+            </div>
+        </form>
+        <a href="{{ route('settings.resumecvtemplate.create') }}" class="btn btn-sm btn-success shadow-sm"><i class="fas fa-plus fa-sm text-white-50"></i> @lang('Create')</a>
+    </div>
 </div>
 
 <div class="row">

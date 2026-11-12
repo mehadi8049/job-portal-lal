@@ -3,9 +3,27 @@
 @section('content')
 <div class="d-sm-flex align-items-center justify-content-between mb-2">
         <h1 class="h3 mb-4 text-gray-800">@lang('All Companies')</h1>
-        <a href="{{ route('settings.companies.create') }}" class="btn btn-success">
-            <i class="fas fa-plus"></i> @lang('Create company')
-        </a>
+        <div class="ml-auto d-sm-flex align-items-center">
+            <form method="get" action="" class="navbar-search mr-2 mb-2 mb-sm-0">
+                <div class="input-group">
+                    <input type="text" name="search" value="{{ \Request::get('search', '') }}" class="form-control bg-light border-0 small" placeholder="@lang('Search company')" aria-label="Search">
+                    <select name="status" class="form-control bg-light border-0 small" style="max-width: 150px;">
+                        <option value="all" {{ ($status ?? 'all') === 'all' ? 'selected' : '' }}>@lang('All status')</option>
+                        <option value="active" {{ ($status ?? '') === 'active' ? 'selected' : '' }}>@lang('Active')</option>
+                        <option value="inactive" {{ ($status ?? '') === 'inactive' ? 'selected' : '' }}>@lang('Inactive')</option>
+                        <option value="featured" {{ ($status ?? '') === 'featured' ? 'selected' : '' }}>@lang('Featured')</option>
+                    </select>
+                    <div class="input-group-append">
+                        <button class="btn btn-primary" type="submit">
+                            <i class="fas fa-search fa-sm"></i>
+                        </button>
+                    </div>
+                </div>
+            </form>
+            <a href="{{ route('settings.companies.create') }}" class="btn btn-success">
+                <i class="fas fa-plus"></i> @lang('Create company')
+            </a>
+        </div>
 </div>
 
 <div class="row">

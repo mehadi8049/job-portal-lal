@@ -5,6 +5,18 @@
     <div>
         <h1 class="h3 mb-4 text-gray-800">@lang('My ResumeCV')</h1>
     </div>
+    <div class="ml-auto">
+        <form method="get" action="" class="navbar-search">
+            <div class="input-group">
+                <input type="text" name="search" value="{{ \Request::get('search', '') }}" class="form-control bg-light border-0 small" placeholder="@lang('Search resume')" aria-label="Search">
+                <div class="input-group-append">
+                    <button class="btn btn-primary" type="submit">
+                        <i class="fas fa-search fa-sm"></i>
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
 </div>
 
 <div class="row">

@@ -218,6 +218,7 @@
                 !Route::is('login.callback'))
             @include('themes::default.ads')
             @include('themes::default.nav')
+            @include('banner::partials.banners', ['position' => 'global_top'])
         @endif
         @yield('content')
         @if (config('app.ads_footer_layout_themes'))

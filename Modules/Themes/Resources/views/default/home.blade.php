@@ -530,12 +530,15 @@
 @section('content')
 
 
+    @include('banner::partials.banners', ['position' => 'home_top'])
     @include('themes::default.partials.hero')
+    @include('banner::partials.banners', ['position' => 'home_middle'])
     @include('themes::default.partials.location')
     @include('themes::default.partials.category')
     @include('themes::default.partials.featured_company')
     @include('themes::default.partials.cv_builder')
     @include('themes::default.partials.resume')
+    @include('banner::partials.banners', ['position' => 'home_bottom'])
 @stop
 
 @push('scripts')

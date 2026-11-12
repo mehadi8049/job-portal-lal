@@ -13,10 +13,28 @@ class QuickLinkController extends Controller
      * Display a listing of the resource.
      * @return Response
      */
-    public function index()
+    public function index(Request $request)
     {
-        $data = QuickLink::latest()->paginate(20);
-        return view('quicklink::quicklink.index', compact('data'));
+        $data = QuickLink::query();
+
+        if ($request->filled('search')) {
+            $keyword = $request->input('search');
+            $data->where(function ($query) use ($keyword) {
+                $query->where('title', 'like', '%' . $keyword . '%')
+                    ->orWhere('link_url', 'like', '%' . $keyword . '%');
+            });
+        }
+
+        $status = $request->input('status', 'all');
+        if ($status === 'active') {
+            $data->where('is_active', true);
+        } elseif ($status === 'inactive') {
+            $data->where('is_active', false);
+        }
+
+        $data = $data->latest()->paginate(20);
+
+        return view('quicklink::quicklink.index', compact('data', 'status'));
     }
 
     /**

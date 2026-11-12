@@ -61,14 +61,27 @@ class CompaniesController extends Controller
     public function index(Request $request)
     {
         $data = Company::orderBy('created_at', 'DESC');
-        
-        if ($request->filled('search'))
-        {
-            $data->where('company_name', 'like', '%' . $request->search . '%');
+
+        if ($request->filled('search')) {
+            $keyword = $request->input('search');
+            $data->where(function ($query) use ($keyword) {
+                $query->where('company_name', 'like', '%' . $keyword . '%')
+                    ->orWhere('company_email', 'like', '%' . $keyword . '%');
+            });
         }
+
+        $status = $request->input('status', 'all');
+        if ($status === 'active') {
+            $data->where('is_active', true);
+        } elseif ($status === 'inactive') {
+            $data->where('is_active', false);
+        } elseif ($status === 'featured') {
+            $data->where('is_featured', true);
+        }
+
         $data = $data->paginate(10);
 
-        return view('jobs::companies.index', compact('data'));
+        return view('jobs::companies.index', compact('data', 'status'));
     }
 
     public function create(Request $request)

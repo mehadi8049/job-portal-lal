@@ -26,11 +26,18 @@ class ResumecvtemplateController extends Controller
         if ($request->filled('search')) {
             $data->where('name', 'like', '%' . $request->search . '%');
         }
+
+        $categoryId = $request->input('category_id');
+        if ($request->filled('category_id')) {
+            $data->where('category_id', $categoryId);
+        }
+
         $data->orderBy('created_at', 'DESC');
 
         $data = $data->paginate(10);
+        $categories = Resumecvcategory::orderBy('name')->get();
 
-        return view('resumecv::resumecvtemplates.index', compact('data'));
+        return view('resumecv::resumecvtemplates.index', compact('data', 'categories', 'categoryId'));
     }
 
     public function getAllTemplateThemes(Request $request, $id = "")

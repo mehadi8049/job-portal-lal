@@ -4,7 +4,19 @@
 
 <div class="d-sm-flex align-items-center justify-content-between mb-4">
     <h1 class="h3 mb-0 text-gray-800">@lang('Categories')</h1>
-    <a href="{{ route('settings.resumecvcategories.create') }}" class="btn btn-sm btn-success shadow-sm"><i class="fas fa-plus fa-sm text-white-50"></i> @lang('Create Category')</a>
+    <div class="ml-auto d-sm-flex align-items-center">
+        <form method="get" action="" class="navbar-search mr-2 mb-2 mb-sm-0">
+            <div class="input-group">
+                <input type="text" name="search" value="{{ \Request::get('search', '') }}" class="form-control bg-light border-0 small" placeholder="@lang('Search category')" aria-label="Search">
+                <div class="input-group-append">
+                    <button class="btn btn-primary" type="submit">
+                        <i class="fas fa-search fa-sm"></i>
+                    </button>
+                </div>
+            </div>
+        </form>
+        <a href="{{ route('settings.resumecvcategories.create') }}" class="btn btn-sm btn-success shadow-sm"><i class="fas fa-plus fa-sm text-white-50"></i> @lang('Create Category')</a>
+    </div>
 </div>
 
 <div class="row">
