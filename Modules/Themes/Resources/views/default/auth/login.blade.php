@@ -1,6 +1,6 @@
 @extends('themes::default.layout')
 @section('content')
-<div class="row">
+<div class="row m-0">
   <div class="col-md-6 p-0">
     <div class="half">
           <div class="login-logo">
