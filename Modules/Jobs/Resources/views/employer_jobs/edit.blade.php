@@ -5,10 +5,17 @@
 @section('content')
 
 <div class="d-sm-flex align-items-center justify-content-between mb-4">
-    <h1 class="h3 mb-0 text-gray-800">@lang('Edit Job')</h1>
+    <h1 class="h3 mb-0 text-gray-800">
+        @lang('Edit Job')
+        @if($job->isDraft())
+            <span class="badge badge-warning ml-2"><i class="fas fa-pencil-alt fa-xs mr-1"></i>@lang('Draft')</span>
+        @endif
+    </h1>
     <div class="ml-auto">
-        <a href="{{ route('tracklink.show', ['target_class' => 'job', 'target_id' => $job->id]) }}" class="btn btn-dark"><i class="fas fa-chart-pie"></i> @lang('Statistics')</a>
-        <a href="{{route('job',$job->slug)}}" class="btn btn-primary"><i class="far fa-eye"></i> @lang('Job public')</a>
+        @if(!$job->isDraft())
+            <a href="{{ route('tracklink.show', ['target_class' => 'job', 'target_id' => $job->id]) }}" class="btn btn-dark"><i class="fas fa-chart-pie"></i> @lang('Statistics')</a>
+            <a href="{{route('job',$job->slug)}}" class="btn btn-primary"><i class="far fa-eye"></i> @lang('Job public')</a>
+        @endif
     </div>
 </div>
 <div class="row">
@@ -204,7 +211,7 @@
                                 <label class="form-label">@lang('Require job experience')</label>
                                 <select name="job_experience_id" class="form-control" required="">
                                     @foreach($jobExperiences as $jobExperience)
-                                        <option value="{{ $jobExperience->id }}" {{ $job->job_experience_id == $jobExperience->id ? 'selected' : '' }}>{{ $degreeLevel->name }}>{{ $jobExperience->name }}</option>
+                                        <option value="{{ $jobExperience->id }}" {{ $job->job_experience_id == $jobExperience->id ? 'selected' : '' }}>{{ $jobExperience->name }}</option>
                                     @endforeach
                                 </select>
                             </div>
@@ -212,9 +219,19 @@
                     </div>
                 </div>
                 <div class="card-footer">
-                    <div class="d-flex">
+                    <div class="d-flex align-items-center">
                         <a href="{{ route('company.jobs.index') }}" class="btn btn-secondary">@lang('Cancel')</a>
-                        <button class="btn btn-primary ml-auto">@lang('Save')</button>
+                        <div class="ml-auto d-flex" style="gap: 8px;">
+                            {{-- Save as Draft --}}
+                            <button type="submit" name="action" value="draft" class="btn btn-outline-warning" formnovalidate>
+                                <i class="fas fa-save mr-1"></i> @lang('Save as Draft')
+                            </button>
+                            {{-- Publish --}}
+                            <button type="submit" name="action" value="publish" class="btn btn-primary">
+                                <i class="fas fa-paper-plane mr-1"></i>
+                                {{ $job->isDraft() ? __('Publish Now') : __('Update & Publish') }}
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>

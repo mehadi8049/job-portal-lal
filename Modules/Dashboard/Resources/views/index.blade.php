@@ -52,6 +52,64 @@
 
 <div class="row">
     <div class="col-md-12">
+        <div class="mt-4 mb-4">
+            <h1 class="h3 mb-0 text-gray-800">@lang('My Job Applications')</h1>
+        </div>
+        <div class="card">
+            <div class="table-responsive">
+                <table class="table card-table table-vcenter">
+                    <thead class="thead-dark">
+                        <tr>
+                            <th>@lang('Job')</th>
+                            <th>@lang('Company')</th>
+                            <th>@lang('Status')</th>
+                            <th>@lang('Note')</th>
+                            <th>@lang('Applied On')</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($applications as $application)
+                            @php
+                                $statusColors = [
+                                    'pending'     => 'secondary',
+                                    'reviewed'    => 'info',
+                                    'shortlisted' => 'warning',
+                                    'interview'   => 'primary',
+                                    'approved'    => 'success',
+                                    'rejected'    => 'danger',
+                                ];
+                                $status = $application->status ?? 'pending';
+                                $color = $statusColors[$status] ?? 'secondary';
+                            @endphp
+                            <tr>
+                                <td>
+                                    @if($application->job)
+                                        <a href="{{ route('job', $application->job->slug) }}" class="text-dark">
+                                            <strong>{{ $application->job->title }}</strong>
+                                        </a>
+                                    @else
+                                        <span class="text-muted">-</span>
+                                    @endif
+                                </td>
+                                <td>{{ optional(optional($application->job)->company)->company_name ?? '-' }}</td>
+                                <td><span class="badge badge-{{ $color }}">{{ ucfirst($status) }}</span></td>
+                                <td><small class="text-muted">{{ $application->status_note ?: '-' }}</small></td>
+                                <td><small class="text-muted">{{ $application->created_at ? $application->created_at->format('d M Y') : '-' }}</small></td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="5" class="text-center text-muted">@lang('You have not applied for any jobs yet.')</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
         @if($data_10_first->count() > 0)
             <div class="mt-4 mb-4">
                 <h1 class="h3 mb-0 text-gray-800">@lang('My ResumeCV')</h1>

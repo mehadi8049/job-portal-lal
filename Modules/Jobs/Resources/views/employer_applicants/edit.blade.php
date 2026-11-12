@@ -203,7 +203,7 @@
                                 <label class="form-label">@lang('Require job experience')</label>
                                 <select name="job_experience_id" class="form-control" required="">
                                     @foreach($jobExperiences as $jobExperience)
-                                        <option value="{{ $jobExperience->id }}" {{ $job->job_experience_id == $jobExperience->id ? 'selected' : '' }}>{{ $degreeLevel->name }}>{{ $jobExperience->name }}</option>
+                                        <option value="{{ $jobExperience->id }}" {{ $job->job_experience_id == $jobExperience->id ? 'selected' : '' }}>{{ $jobExperience->name }}</option>
                                     @endforeach
                                 </select>
                             </div>

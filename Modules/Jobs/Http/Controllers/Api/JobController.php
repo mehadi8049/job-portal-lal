@@ -158,6 +158,11 @@ class JobController extends BaseApiController
 
         $data['job_id'] = $job->id;
         $data['company_id'] = $job->company_id;
+        $data['status'] = 'pending';
+
+        if ($request->user()) {
+            $data['user_id'] = $request->user()->id;
+        }
 
         if ($request->hasFile('resume_pdf')) {
             $file = $request->file('resume_pdf');
@@ -168,7 +173,12 @@ class JobController extends BaseApiController
             $data['resume_pdf'] = $file_name;
         }
 
-        JobApplicant::create($data);
+        $applicant = JobApplicant::create($data);
+
+        $applicant->statusHistories()->create([
+            'status' => 'pending',
+            'note'   => __('Application submitted'),
+        ]);
 
         return $this->success(null, 'Application submitted successfully.', 201);
     }

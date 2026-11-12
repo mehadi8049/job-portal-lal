@@ -39,6 +39,11 @@ Route::middleware('auth')->group(function () {
 			Route::resource('jobs', 'EmployerJobsController')->except('show');
 			// applicants
 			Route::resource('applicants', 'EmployerApplicantsController')->except('show');
+			Route::post('applicants/bulk-shortlist', 'EmployerApplicantsController@bulkShortlist')->name('applicants.bulkShortlist');
+			Route::post('jobs/{id}/shortlist-applicants', 'EmployerApplicantsController@shortlistJob')->name('jobs.shortlistApplicants');
+			Route::get('applicants/{id}', 'EmployerApplicantsController@show')->name('applicants.show');
+			Route::post('applicants/{id}/update-status', 'EmployerApplicantsController@updateStatus')->name('applicants.updateStatus');
+			Route::post('applicants/{id}/shortlist', 'EmployerApplicantsController@shortlist')->name('applicants.shortlist');
 
 			if (Module::find('Saas')) {
 

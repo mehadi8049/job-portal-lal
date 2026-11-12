@@ -45,6 +45,7 @@ class Job extends Model
         'slug',
         'job_skill_id',
         'salary_currency',
+        'status',
     ];
    
     protected $casts = [
@@ -62,6 +63,26 @@ class Job extends Model
     public function scopeActive($query)
     {
         return $query->where('is_active', '=', 1);
+    }
+
+    public function scopePublished($query)
+    {
+        return $query->where('status', 'published');
+    }
+
+    public function scopeDraft($query)
+    {
+        return $query->where('status', 'draft');
+    }
+
+    public function isDraft(): bool
+    {
+        return $this->status === 'draft';
+    }
+
+    public function isPublished(): bool
+    {
+        return $this->status === 'published';
     }
 
     public function company()

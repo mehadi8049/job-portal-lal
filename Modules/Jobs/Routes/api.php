@@ -30,6 +30,9 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Employer applicant management
     Route::get('/employer/applicants', 'Api\EmployerApplicantController@index');
+    Route::post('/employer/applicants/bulk-shortlist', 'Api\EmployerApplicantController@bulkShortlist');
     Route::get('/employer/applicants/{id}', 'Api\EmployerApplicantController@show');
+    Route::post('/employer/applicants/{id}/status', 'Api\EmployerApplicantController@updateStatus');
+    Route::post('/employer/applicants/{id}/shortlist', 'Api\EmployerApplicantController@shortlist');
     Route::delete('/employer/applicants/{id}', 'Api\EmployerApplicantController@destroy');
 });

@@ -1,0 +1,23 @@
+{
+    "name": "nwidart/notification",
+    "description": "Notification module for TechJobBD",
+    "authors": [
+        {
+            "name": "TechJobBD",
+            "email": ""
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Modules\\Notification\\Providers\\NotificationServiceProvider"
+            ],
+            "aliases": {}
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\Notification\\": ""
+        }
+    }
+}

@@ -8,6 +8,7 @@ use Illuminate\Routing\Controller;
 use Modules\User\Entities\User;
 use Modules\ResumeCV\Entities\Resumecv;
 use Modules\ResumeCV\Entities\Resumecvtemplate;
+use Modules\Jobs\Entities\JobApplicant;
 use DB;
 
 class DashboardController extends Controller
@@ -35,8 +36,17 @@ class DashboardController extends Controller
         $total_resume = Resumecv::where('user_id', $user_id)->count();
         $total_views = Resumecv::where('user_id', $user_id)->sum('view_count');
 
+        $applications = JobApplicant::with(['job.company'])
+            ->where(function ($query) use ($request) {
+                $query->where('user_id', $request->user()->id)
+                    ->orWhere('email', $request->user()->email);
+            })
+            ->orderBy('created_at', 'DESC')
+            ->limit(5)
+            ->get();
+
         return view('dashboard::index', 
-            compact('total_resume', 'total_views','data_10_first')
+            compact('total_resume', 'total_views','data_10_first', 'applications')
         );
     }
 

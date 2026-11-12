@@ -199,9 +199,18 @@
                     </div>
                 </div>
                 <div class="card-footer">
-                    <div class="d-flex">
+                    <div class="d-flex align-items-center">
                         <a href="{{ route('company.jobs.index') }}" class="btn btn-secondary">@lang('Cancel')</a>
-                        <button class="btn btn-primary ml-auto">@lang('Save')</button>
+                        <div class="ml-auto d-flex" style="gap: 8px;">
+                            {{-- Save as Draft: sets action=draft, skips required field validation --}}
+                            <button type="submit" name="action" value="draft" class="btn btn-outline-warning" formnovalidate>
+                                <i class="fas fa-save mr-1"></i> @lang('Save as Draft')
+                            </button>
+                            {{-- Publish: full validation applied --}}
+                            <button type="submit" name="action" value="publish" class="btn btn-primary">
+                                <i class="fas fa-paper-plane mr-1"></i> @lang('Publish')
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>

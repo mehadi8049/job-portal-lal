@@ -14,9 +14,18 @@ class ApplicantsController extends Controller
 
       if ($request->filled('search'))
       {
-          $data->where('fullname', 'like', '%' . $request->search . '%');
+          $data->where(function ($q) use ($request) {
+              $q->where('fullname', 'like', '%' . $request->search . '%')
+                  ->orWhere('email', 'like', '%' . $request->search . '%');
+          });
       }
-      $data = $data->paginate(10);
+
+      if ($request->filled('status') && in_array($request->status, JobApplicant::STATUSES, true))
+      {
+          $data->where('status', $request->status);
+      }
+
+      $data = $data->paginate(10)->appends($request->all());
 
       return view('jobs::applicants.index', compact('data'));
     }

@@ -4,15 +4,22 @@
 <div class="d-sm-flex align-items-center justify-content-between mb-2">
         <h1 class="h3 mb-4 text-gray-800">@lang('All Applicants')</h1>
         <div class="ml-auto d-sm-flex">
-          <form method="get" action="" class="navbar-search mr-4">
-              <div class="input-group">
-                  <input type="text" name="search" value="{{ \Request::get('search', '') }}" class="form-control bg-light border-0 small" placeholder="@lang('Search full name..')" aria-label="Search" aria-describedby="basic-addon2">
+          <form method="get" action="" class="form-inline">
+              <div class="input-group mr-2">
+                  <input type="text" name="search" value="{{ \Request::get('search', '') }}" class="form-control bg-light border-0 small" placeholder="@lang('Search name or email..')" aria-label="Search" aria-describedby="basic-addon2">
                   <div class="input-group-append">
                       <button class="btn btn-primary" type="submit">
                           <i class="fas fa-search fa-sm"></i>
                       </button>
                   </div>
               </div>
+              <select name="status" class="form-control mr-2">
+                  <option value="">@lang('All statuses')</option>
+                  @foreach(\Modules\Jobs\Entities\JobApplicant::STATUSES as $s)
+                      <option value="{{ $s }}" {{ request('status') === $s ? 'selected' : '' }}>{{ ucfirst($s) }}</option>
+                  @endforeach
+              </select>
+              <button type="submit" class="btn btn-primary">@lang('Filter')</button>
           </form>
         </div>        
 </div>
@@ -28,6 +35,7 @@
                                 <th>@lang('Company Info')</th>
                                 <th>@lang('Applicants Info')</th>
                                 <th>@lang('Description')</th>
+                                <th>@lang('Status')</th>
                                 <th>@lang('Action')</th>
                             </tr>
                         </thead>
@@ -61,7 +69,22 @@
                                <td class="td_description">
                                <small>{{$item->description}}</small>
                               </td>
-                              
+
+                               <td>
+                                @php
+                                    $statusColors = [
+                                        'pending'     => 'secondary',
+                                        'reviewed'    => 'info',
+                                        'shortlisted' => 'warning',
+                                        'interview'   => 'primary',
+                                        'approved'    => 'success',
+                                        'rejected'    => 'danger',
+                                    ];
+                                    $color = $statusColors[$item->status ?? 'pending'] ?? 'secondary';
+                                @endphp
+                                <span class="badge badge-{{ $color }}">{{ ucfirst($item->status ?? 'pending') }}</span>
+                              </td>
+
                                 <td>
                                   <div class="d-flex">
                                         <div class="p-1"> 

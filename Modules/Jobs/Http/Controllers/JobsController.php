@@ -157,14 +157,27 @@ class JobsController extends Controller
 
     public function index(Request $request)
     {
+        $filter = $request->input('filter', 'all');
+
         $data = Job::orderBy('created_at', 'DESC');
 
         if ($request->filled('search')) {
             $data->where('title', 'like', '%' . $request->search . '%');
         }
+
+        if ($filter === 'draft') {
+            $data->where('status', 'draft');
+        } elseif ($filter === 'published') {
+            $data->where('status', 'published');
+        }
+
         $data = $data->paginate(10);
 
-        return view('jobs::jobs.index', compact('data'));
+        $totalCount     = Job::count();
+        $publishedCount = Job::where('status', 'published')->count();
+        $draftCount     = Job::where('status', 'draft')->count();
+
+        return view('jobs::jobs.index', compact('data', 'filter', 'totalCount', 'publishedCount', 'draftCount'));
     }
 
     public function create(Request $request)
@@ -184,17 +197,34 @@ class JobsController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
-            'company_id' => 'required',
-            'title' => 'required',
-            'city_id' => 'required',
-            'description' => 'required',
-            'responbilities' => 'required',
-            'requirements' => 'required'
-        ]);
-        $inputData = $request->all();
+        $isDraft = $request->input('action') === 'draft';
 
-        !$request->filled('is_active') ?  $inputData['is_active'] = false : $inputData['is_active'] = true;
+        // Only enforce the full field set when publishing; a draft only needs a title.
+        if (!$isDraft) {
+            $request->validate([
+                'company_id' => 'required',
+                'title' => 'required',
+                'city_id' => 'required',
+                'description' => 'required',
+                'responbilities' => 'required',
+                'requirements' => 'required'
+            ]);
+        } else {
+            $request->validate([
+                'title' => 'required',
+            ]);
+        }
+
+        $inputData = $request->except('action');
+        $inputData['status'] = $isDraft ? 'draft' : 'published';
+
+        // Drafts must never be publicly visible, even if the active switch was checked.
+        if ($isDraft) {
+            $inputData['is_active'] = false;
+        } else {
+            !$request->filled('is_active') ?  $inputData['is_active'] = false : $inputData['is_active'] = true;
+        }
+
         !$request->filled('is_featured') ?  $inputData['is_featured'] = false : $inputData['is_featured'] = true;
         !$request->filled('is_freelance') ?  $inputData['is_freelance'] = false : $inputData['is_freelance'] = true;
         !$request->filled('hide_salary') ?  $inputData['hide_salary'] = false : $inputData['hide_salary'] = true;
@@ -203,6 +233,12 @@ class JobsController extends Controller
 
         $item->slug = Str::slug($item->title, '-') . '-' . $item->id;
         $item->update();
+
+        if ($isDraft) {
+            return redirect()
+                ->route('settings.jobs.index', ['filter' => 'draft'])
+                ->with('success', __('Job saved as draft.'));
+        }
 
         return redirect()
             ->route('settings.jobs.index')
@@ -229,24 +265,46 @@ class JobsController extends Controller
 
     public function update(Request $request, $id)
     {
-        $request->validate([
-            'company_id' => 'required',
-            'title' => 'required',
-            'city_id' => 'required',
-            'description' => 'required',
-            'responbilities' => 'required',
-            'requirements' => 'required'
-        ]);
-        $inputData = $request->all();
+        $isDraft = $request->input('action') === 'draft';
+
+        // Only enforce the full field set when publishing; a draft only needs a title.
+        if (!$isDraft) {
+            $request->validate([
+                'company_id' => 'required',
+                'title' => 'required',
+                'city_id' => 'required',
+                'description' => 'required',
+                'responbilities' => 'required',
+                'requirements' => 'required'
+            ]);
+        } else {
+            $request->validate([
+                'title' => 'required',
+            ]);
+        }
+
+        $inputData = $request->except('action');
         $item = Job::findorFail($id);
         $inputData['slug'] = Str::slug($inputData['title'], '-') . '-' . $item->id;
+        $inputData['status'] = $isDraft ? 'draft' : 'published';
 
-        !$request->filled('is_active') ?  $inputData['is_active'] = false : $inputData['is_active'] = true;
+        if ($isDraft) {
+            $inputData['is_active'] = false;
+        } else {
+            !$request->filled('is_active') ?  $inputData['is_active'] = false : $inputData['is_active'] = true;
+        }
+
         !$request->filled('is_featured') ?  $inputData['is_featured'] = false : $inputData['is_featured'] = true;
         !$request->filled('is_freelance') ?  $inputData['is_freelance'] = false : $inputData['is_freelance'] = true;
         !$request->filled('hide_salary') ?  $inputData['hide_salary'] = false : $inputData['hide_salary'] = true;
 
         $item->update($inputData);
+
+        if ($isDraft) {
+            return redirect()
+                ->back()
+                ->with('success', __('Job saved as draft.'));
+        }
 
         return redirect()
             ->back()

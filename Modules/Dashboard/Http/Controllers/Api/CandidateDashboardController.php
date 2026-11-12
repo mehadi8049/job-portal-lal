@@ -113,7 +113,9 @@ class CandidateDashboardController extends BaseApiController
         return [
             'total_resumes'      => Resumecv::where('user_id', $user->id)->count(),
             'total_views'        => (int) Resumecv::where('user_id', $user->id)->sum('view_count'),
-            'total_applications' => JobApplicant::where('email', $user->email)->count(),
+            'total_applications' => JobApplicant::where(function ($query) use ($user) {
+                $query->where('user_id', $user->id)->orWhere('email', $user->email);
+            })->count(),
             'profile_completion' => $this->computeProfileCompletion($user)['percentage'],
         ];
     }
@@ -150,7 +152,9 @@ class CandidateDashboardController extends BaseApiController
     protected function recentApplicationsQuery($user)
     {
         return JobApplicant::with(['job.company', 'job.city', 'job.job_type'])
-            ->where('email', $user->email)
+            ->where(function ($query) use ($user) {
+                $query->where('user_id', $user->id)->orWhere('email', $user->email);
+            })
             ->orderBy('created_at', 'DESC');
     }
 
@@ -198,8 +202,9 @@ class CandidateDashboardController extends BaseApiController
                 'company_name' => $job->company->company_name,
                 'logo'         => $job->company->logo ? $job->company->getLogoLink() : null,
             ] : null,
-            'status'      => null,
-            'applied_at'  => $applicant->created_at,
+            'status'       => $applicant->status ?? 'pending',
+            'status_note'  => $applicant->status_note,
+            'applied_at'   => $applicant->created_at,
         ];
     }
 }
