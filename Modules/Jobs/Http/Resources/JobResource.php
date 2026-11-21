@@ -39,6 +39,7 @@ class JobResource extends JsonResource
             'is_featured'       => (bool) $this->is_featured,
             'created_at'        => $this->created_at,
             'updated_at'        => $this->updated_at,
+            'applicants_count'  => $this->when(isset($this->applicants_count), (int) $this->applicants_count),
             'company'           => new CompanyResource($this->whenLoaded('company')),
             'city'              => $this->whenLoaded('city', function () {
                 return ['id' => $this->city->id, 'name' => $this->city->name];

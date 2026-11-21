@@ -144,4 +144,9 @@ class Job extends Model
   {
       return $this->hasMany(JobApplicant::class, 'job_id', 'id');
   }
+
+    public function savedJobs()
+    {
+        return $this->hasMany(SavedJob::class, 'job_id', 'id');
+    }
 }

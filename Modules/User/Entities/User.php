@@ -119,6 +119,21 @@ class User extends Authenticatable
     {
         return $this->hasMany('Modules\User\Entities\LanguageProficiency');
     }
+
+    public function savedJobs()
+    {
+        return $this->hasMany('Modules\Jobs\Entities\SavedJob', 'user_id');
+    }
+
+    public function profileViews()
+    {
+        return $this->hasMany('Modules\User\Entities\ProfileView', 'user_id');
+    }
+
+    public function viewedProfiles()
+    {
+        return $this->hasMany('Modules\User\Entities\ProfileView', 'viewer_id');
+    }
     
     public function payments()
     {

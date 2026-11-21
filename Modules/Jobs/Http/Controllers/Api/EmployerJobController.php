@@ -15,7 +15,7 @@ class EmployerJobController extends BaseApiController
     public function index(Request $request): JsonResponse
     {
         $company = $request->user()->company()->firstOrFail();
-        $query = $company->jobs()->with(['city', 'job_type', 'functional_area']);
+        $query = $company->jobs()->with(['city', 'job_type', 'functional_area'])->withCount('applicants');
 
         if ($search = $request->input('search')) {
             $query->where('title', 'like', "%{$search}%");
@@ -87,7 +87,7 @@ class EmployerJobController extends BaseApiController
         $job = $company->jobs()->with([
             'city', 'job_type', 'functional_area', 'job_experience',
             'gender', 'degree_level', 'career_level', 'job_salary_period', 'job_shift',
-        ])->findOrFail($id);
+        ])->withCount('applicants')->findOrFail($id);
 
         return $this->success(new JobResource($job));
     }

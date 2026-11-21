@@ -18,6 +18,7 @@ use Modules\Jobs\Entities\JobType;
 use Modules\Jobs\Entities\OwnershipType;
 use Modules\Jobs\Entities\SalaryPeriod;
 use Modules\Jobs\Http\Resources\JobResource;
+use Modules\Notification\Notifications\JobApplicationReceived;
 use Modules\Location\Entities\City;
 
 class JobController extends BaseApiController
@@ -180,6 +181,21 @@ class JobController extends BaseApiController
             'note'   => __('Application submitted'),
         ]);
 
+        $this->notifyEmployer($applicant, $job);
+
         return $this->success(null, 'Application submitted successfully.', 201);
+    }
+
+    protected function notifyEmployer(JobApplicant $applicant, Job $job): void
+    {
+        if (!class_exists(JobApplicationReceived::class)) {
+            return;
+        }
+
+        $employer = optional($job->company)->user;
+
+        if ($employer) {
+            $employer->notify(new JobApplicationReceived($applicant, $job));
+        }
     }
 }

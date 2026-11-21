@@ -45,4 +45,11 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // CV Download
     Route::get('/cv/download', 'Api\CvController@download');
+
+    // Profile views
+    Route::get('/profile/views', 'Api\ProfileViewController@index');
+    Route::get('/profile/views/count', 'Api\ProfileViewController@count');
+    Route::get('/profile/viewers', 'Api\ProfileViewController@viewers');
+    Route::get('/profiles/{id}', 'Api\ProfileViewController@show');
+    Route::post('/profiles/{id}/view', 'Api\ProfileViewController@record');
 });

@@ -42,6 +42,48 @@ class EmployerApplicantController extends BaseApiController
         return $this->paginated($applicants, ApplicantResource::class);
     }
 
+    public function counts(Request $request): JsonResponse
+    {
+        $company = $request->user()->company()->firstOrFail();
+        $base = JobApplicant::where('company_id', $company->id);
+
+        $byStatus = [];
+        foreach (JobApplicant::STATUSES as $status) {
+            $byStatus[$status] = (clone $base)->where('status', $status)->count();
+        }
+
+        return $this->success([
+            'total'       => (clone $base)->count(),
+            'by_status'   => $byStatus,
+            'shortlisted' => $byStatus['shortlisted'] ?? 0,
+        ]);
+    }
+
+    public function shortlisted(Request $request): JsonResponse
+    {
+        $company = $request->user()->company()->firstOrFail();
+        $query = JobApplicant::where('company_id', $company->id)
+            ->where('status', 'shortlisted')
+            ->with(['job', 'statusHistories.changedBy'])
+            ->orderBy('shortlisted_at', 'desc');
+
+        if ($search = $request->input('search')) {
+            $query->where(function ($q) use ($search) {
+                $q->where('fullname', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('job_id')) {
+            $query->where('job_id', $request->job_id);
+        }
+
+        $perPage = min((int) $request->input('per_page', 15), 50);
+        $applicants = $query->paginate($perPage);
+
+        return $this->paginated($applicants, ApplicantResource::class);
+    }
+
     public function show(Request $request, $id): JsonResponse
     {
         $company = $request->user()->company()->firstOrFail();
@@ -164,6 +206,25 @@ class EmployerApplicantController extends BaseApiController
         return $this->success(
             ['shortlisted' => $applicants->count()],
             __('Applicants shortlisted successfully.')
+        );
+    }
+
+    public function removeShortlist(Request $request, $id): JsonResponse
+    {
+        $company = $request->user()->company()->firstOrFail();
+        $applicant = JobApplicant::where('company_id', $company->id)->findOrFail($id);
+
+        DB::transaction(function () use ($applicant, $request) {
+            $applicant->changeStatus('reviewed', $request->input('status_note'), $request->user()->id);
+            $applicant->update([
+                'shortlisted_at' => null,
+                'shortlisted_by' => null,
+            ]);
+        });
+
+        return $this->success(
+            new ApplicantResource($applicant->fresh()),
+            __('Applicant removed from shortlist.')
         );
     }
 

@@ -43,7 +43,7 @@ class JobApplicant extends Model
 
   public function job()
   {
-      return $this->hasOne('Modules\Jobs\Entities\Job','id');
+      return $this->belongsTo('Modules\Jobs\Entities\Job', 'job_id');
   }
 
   public function jobDetail()
