@@ -2,9 +2,11 @@
 
 namespace Modules\User\Http\Controllers\Auth;
 
+use App\Services\OtpService;
 use Modules\User\Http\Controllers\Controller;
 use Modules\User\Entities\User;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -77,6 +79,49 @@ class LoginController extends Controller
     public function showLoginForm()
     {
         return view('themes::' . config('app.SITE_LANDING') . '.auth.login');
+    }
+
+    /**
+     * Attempt to log the user into the application using email or mobile number.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return bool
+     */
+    protected function attemptLogin(Request $request)
+    {
+        $user = User::findByEmailOrMobile($request->input($this->username()));
+
+        if (!$user) {
+            return false;
+        }
+
+        return $this->guard()->attempt(
+            [
+                'email'    => $user->email,
+                'password' => $request->input('password'),
+            ],
+            $request->boolean('remember')
+        );
+    }
+
+    /**
+     * Redirect users with an unverified mobile number to OTP verification.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  mixed  $user
+     * @return mixed
+     */
+    protected function authenticated(Request $request, $user)
+    {
+        $otp = app(OtpService::class);
+        if (!$otp->isRequiredForUser($user)) {
+            return null;
+        }
+
+        $result = $otp->sendVerificationOtp($user, true);
+
+        return redirect()->route('mobile.verify.notice')
+            ->with($result['success'] ? 'status' : 'error', $result['message']);
     }
 
     /**

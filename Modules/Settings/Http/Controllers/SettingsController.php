@@ -7,6 +7,7 @@ use Illuminate\Http\Response;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Storage;
+use App\Services\SmsService;
 use DateTimeZone;
 use JoeDixon\Translation\Drivers\Translation;
 use Modules\Jobs\Entities\Company;
@@ -106,6 +107,8 @@ class SettingsController extends Controller
             ->limit(6)
             ->get();
 
+        $smsStatus = app(SmsService::class)->statusSummary();
+
         return view(
             'settings::settings.dashboard',
             compact(
@@ -134,7 +137,8 @@ class SettingsController extends Controller
                 'hire_rate',
                 'applicationTrend',
                 'topCompanies',
-                'recentApplicants'
+                'recentApplicants',
+                'smsStatus'
             )
         );
     }
@@ -179,6 +183,69 @@ class SettingsController extends Controller
         return view('settings::settings.email');
     }
 
+    public function sms(SmsService $sms)
+    {
+        $smsStatus = $sms->statusSummary();
+        $recipientCounts = [
+            'all'       => User::whereNotNull('primary_mobile')->where('primary_mobile', '!=', '')->count(),
+            'candidate' => User::candidate()->whereNotNull('primary_mobile')->where('primary_mobile', '!=', '')->count(),
+            'employer'  => User::employer()->whereNotNull('primary_mobile')->where('primary_mobile', '!=', '')->count(),
+        ];
+
+        return view('settings::settings.sms', compact('smsStatus', 'recipientCounts'));
+    }
+
+    public function sendBulkSms(Request $request, SmsService $sms)
+    {
+        $request->validate([
+            'target'     => 'required|in:custom,candidate,employer,all',
+            'recipients' => 'required_if:target,custom|nullable|string',
+            'message'    => 'required|string|max:1000',
+        ]);
+
+        $target = $request->input('target');
+
+        if ($target === 'custom') {
+            $parsed = $sms->parseRecipientInput((string) $request->input('recipients'));
+            if (!empty($parsed['invalid'])) {
+                return back()
+                    ->withInput()
+                    ->with('active_sms_tab', 'bulk')
+                    ->withErrors([
+                        'recipients' => __('Invalid Bangladesh mobile number(s): :list', [
+                            'list' => implode(', ', array_slice($parsed['invalid'], 0, 5)),
+                        ]),
+                    ]);
+            }
+            $numbers = $parsed['valid'];
+        } else {
+            $query = User::query()
+                ->whereNotNull('primary_mobile')
+                ->where('primary_mobile', '!=', '');
+
+            if ($target === 'candidate') {
+                $query->candidate();
+            } elseif ($target === 'employer') {
+                $query->employer();
+            }
+
+            $numbers = $query->pluck('primary_mobile')->all();
+        }
+
+        $result = $sms->sendBulk($numbers, (string) $request->input('message'));
+
+        if ($result['success']) {
+            return redirect()->route('settings.sms')
+                ->with('active_sms_tab', 'bulk')
+                ->with('success', $result['message']);
+        }
+
+        return redirect()->route('settings.sms')
+            ->withInput()
+            ->with('active_sms_tab', 'bulk')
+            ->with('error', $result['message']);
+    }
+
     public function manageAds(Request $request)
     {
         return view('settings::settings.ads');
@@ -219,6 +286,58 @@ class SettingsController extends Controller
                 ]);
 
                 break;
+
+            case 'sms':
+
+                $smsEnabled = $request->boolean('SMS_ENABLED') ? '1' : '0';
+                $otpEnabled = $request->boolean('SMS_OTP_ENABLED') ? '1' : '0';
+                $hasExistingApiKey = filled(config('services.sms.ismsbd.api_key'));
+
+                $rules = [
+                    'SMS_PROVIDER'            => 'required|in:ismsbd',
+                    'ISMSBD_API_URL'          => $smsEnabled === '1' ? 'required|url|max:255' : 'nullable|url|max:255',
+                    'ISMSBD_SENDER_ID'        => $smsEnabled === '1' ? 'required|string|max:100' : 'nullable|string|max:100',
+                    'ISMSBD_API_KEY'          => ($smsEnabled === '1' && !$hasExistingApiKey)
+                        ? 'required|string|max:500'
+                        : 'nullable|string|max:500',
+                    'ISMSBD_METHOD'           => 'nullable|in:GET,POST',
+                    'ISMSBD_POST_FORMAT'      => 'nullable|in:json,form',
+                    'ISMSBD_AUTH_MODE'        => 'nullable|in:param,bearer',
+                    'ISMSBD_KEY_PARAM'        => 'nullable|string|max:60',
+                    'ISMSBD_SENDER_PARAM'     => 'nullable|string|max:60',
+                    'ISMSBD_RECIPIENT_PARAM'  => 'nullable|string|max:60',
+                    'ISMSBD_MESSAGE_PARAM'    => 'nullable|string|max:60',
+                    'ISMSBD_RECIPIENT_FORMAT' => 'nullable|in:880,+880,01',
+                ];
+
+                $request->validate($rules);
+
+                $smsData = [
+                    'SMS_ENABLED'             => $smsEnabled,
+                    'SMS_OTP_ENABLED'         => $otpEnabled,
+                    'SMS_PROVIDER'            => trim((string) $request->input('SMS_PROVIDER')),
+                    'ISMSBD_API_URL'          => trim((string) $request->input('ISMSBD_API_URL')),
+                    'ISMSBD_SENDER_ID'        => trim((string) $request->input('ISMSBD_SENDER_ID')),
+                    'ISMSBD_METHOD'           => strtoupper(trim((string) ($request->input('ISMSBD_METHOD') ?: 'POST'))),
+                    'ISMSBD_POST_FORMAT'      => strtolower(trim((string) ($request->input('ISMSBD_POST_FORMAT') ?: 'json'))),
+                    'ISMSBD_AUTH_MODE'        => strtolower(trim((string) ($request->input('ISMSBD_AUTH_MODE') ?: 'param'))),
+                    'ISMSBD_KEY_PARAM'        => trim((string) ($request->input('ISMSBD_KEY_PARAM') ?: 'api_key')),
+                    'ISMSBD_SENDER_PARAM'     => trim((string) ($request->input('ISMSBD_SENDER_PARAM') ?: 'senderid')),
+                    'ISMSBD_RECIPIENT_PARAM'  => trim((string) ($request->input('ISMSBD_RECIPIENT_PARAM') ?: 'numbers')),
+                    'ISMSBD_MESSAGE_PARAM'    => trim((string) ($request->input('ISMSBD_MESSAGE_PARAM') ?: 'msg')),
+                    'ISMSBD_RECIPIENT_FORMAT' => trim((string) ($request->input('ISMSBD_RECIPIENT_FORMAT') ?: '880')),
+                ];
+
+                $apiKey = trim((string) $request->input('ISMSBD_API_KEY'));
+                if ($apiKey !== '') {
+                    $smsData['ISMSBD_API_KEY'] = $apiKey;
+                }
+
+                foreach ($smsData as $key => $value) {
+                    update_option($key, $value);
+                }
+
+                return redirect()->route('settings.sms')->with('success', __('Settings saved successfully'));
 
             case 'integrations':
                 break;

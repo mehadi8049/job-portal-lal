@@ -39,6 +39,8 @@ class UserResource extends JsonResource
             'special_qualification' => $this->special_qualification,
             'keywords'          => $this->keywords,
             'email_verified_at' => $this->email_verified_at,
+            'mobile_verified_at' => $this->mobile_verified_at,
+            'mobile_verified'   => $this->hasVerifiedMobile(),
             'experiences'       => ExperienceResource::collection($this->whenLoaded('experiences')),
             'qualifications'    => QualificationResource::collection($this->whenLoaded('qualifications')),
             'skills'            => SkillResource::collection($this->whenLoaded('skills')),

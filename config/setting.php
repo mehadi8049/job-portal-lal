@@ -134,6 +134,21 @@ return [
         'services.stripe.secret'          => 'STRIPE_SECRET',
         'services.stripe.webhook.secret'          => 'STRIPE_WEBHOOK_SECRET',
 
+        'services.sms.enabled'            => 'SMS_ENABLED',
+        'services.sms.otp_enabled'        => 'SMS_OTP_ENABLED',
+        'services.sms.provider'           => 'SMS_PROVIDER',
+        'services.sms.ismsbd.api_url'          => 'ISMSBD_API_URL',
+        'services.sms.ismsbd.api_key'          => 'ISMSBD_API_KEY',
+        'services.sms.ismsbd.sender_id'        => 'ISMSBD_SENDER_ID',
+        'services.sms.ismsbd.method'           => 'ISMSBD_METHOD',
+        'services.sms.ismsbd.post_format'      => 'ISMSBD_POST_FORMAT',
+        'services.sms.ismsbd.auth_mode'        => 'ISMSBD_AUTH_MODE',
+        'services.sms.ismsbd.key_param'        => 'ISMSBD_KEY_PARAM',
+        'services.sms.ismsbd.sender_param'     => 'ISMSBD_SENDER_PARAM',
+        'services.sms.ismsbd.recipient_param'  => 'ISMSBD_RECIPIENT_PARAM',
+        'services.sms.ismsbd.message_param'    => 'ISMSBD_MESSAGE_PARAM',
+        'services.sms.ismsbd.recipient_format' => 'ISMSBD_RECIPIENT_FORMAT',
+
 
     ],
 

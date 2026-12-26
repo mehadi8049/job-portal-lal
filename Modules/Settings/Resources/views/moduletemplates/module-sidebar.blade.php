@@ -14,6 +14,7 @@
                 'settings.index',
                 'settings.localization',
                 'settings.email',
+                'settings.sms',
                 'settings.integrations',
                 'settings.manage-ads',
             ];
@@ -42,6 +43,10 @@
                 <a class="collapse-item {{ routeName() == 'settings.email' ? 'active' : '' }}"
                     href="{{ route('settings.email') }}">
                     <span>@lang('E-mail Settings')</span>
+                </a>
+                <a class="collapse-item {{ routeName() == 'settings.sms' ? 'active' : '' }}"
+                    href="{{ route('settings.sms') }}">
+                    <span>@lang('Bulk SMS')</span>
                 </a>
                 <a class="collapse-item {{ routeName() == 'settings.integrations' ? 'active' : '' }}"
                     href="{{ route('settings.integrations') }}">

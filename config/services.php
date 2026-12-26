@@ -53,5 +53,23 @@ return [
         'client_secret' => env('GOOGLE_CLIENT_SECRET'),
         'redirect'      => '/login/google/callback',
     ],
+    'sms'       => [
+        'enabled'     => env('SMS_ENABLED', false),
+        'otp_enabled' => env('SMS_OTP_ENABLED', false),
+        'provider'    => env('SMS_PROVIDER', 'ismsbd'),
+        'ismsbd'      => [
+            'api_url'          => env('ISMSBD_API_URL'),
+            'api_key'          => env('ISMSBD_API_KEY'),
+            'sender_id'        => env('ISMSBD_SENDER_ID'),
+            'method'           => env('ISMSBD_METHOD', 'POST'),
+            'post_format'      => env('ISMSBD_POST_FORMAT', 'json'),
+            'auth_mode'        => env('ISMSBD_AUTH_MODE', 'param'),
+            'key_param'        => env('ISMSBD_KEY_PARAM', 'api_key'),
+            'sender_param'     => env('ISMSBD_SENDER_PARAM', 'senderid'),
+            'recipient_param'  => env('ISMSBD_RECIPIENT_PARAM', 'numbers'),
+            'message_param'    => env('ISMSBD_MESSAGE_PARAM', 'msg'),
+            'recipient_format' => env('ISMSBD_RECIPIENT_FORMAT', '880'),
+        ],
+    ],
 
 ];

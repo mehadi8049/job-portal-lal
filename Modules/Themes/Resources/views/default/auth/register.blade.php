@@ -25,6 +25,10 @@
                             placeholder="@lang('E-Mail Address')" required="">
                     </div>
                     <div class="form-group first">
+                        <input class="form-control" type="tel" name="primary_mobile" value="{{ old('primary_mobile') }}"
+                            placeholder="@lang('Mobile Number (e.g. 017XXXXXXXX)')" required="">
+                    </div>
+                    <div class="form-group first">
                         <input class="form-control" type="password" name="password" placeholder="@lang('Password')"
                             required="">
                     </div>

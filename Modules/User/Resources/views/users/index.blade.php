@@ -35,6 +35,7 @@
                         <tr>
                             <th>@lang('Name')</th>
                             <th>@lang('E-mail')</th>
+                            <th>@lang('Mobile')</th>
                             <th>@lang('Role')</th>
                             <th>@lang('Action')</th>
                         </tr>
@@ -47,6 +48,18 @@
                             </td>
                             <td>
                                 {{ $item->email }}
+                            </td>
+                            <td>
+                                @if($item->primary_mobile)
+                                    {{ $item->primary_mobile }}
+                                    @if($item->hasVerifiedMobile())
+                                        <span class="badge badge-success ml-1">@lang('Verified')</span>
+                                    @else
+                                        <span class="badge badge-warning ml-1">@lang('Unverified')</span>
+                                    @endif
+                                @else
+                                    -
+                                @endif
                             </td>
                             <td>
                                 {{ $item->role }}

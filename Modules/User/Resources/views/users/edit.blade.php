@@ -14,16 +14,27 @@
             <div class="card">
                 <div class="card-body">
                     <div class="row">
-                        <div class="col-md-6">
+                        <div class="col-md-4">
                             <div class="form-group">
                                 <label class="form-label">@lang('Name')</label>
-                                <input type="text" name="name" value="{{ $user->name }}" class="form-control" placeholder="@lang('Name')">
+                                <input type="text" name="name" value="{{ old('name', $user->name) }}" class="form-control" placeholder="@lang('Name')">
                             </div>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-4">
                             <div class="form-group">
                                 <label class="form-label">@lang('E-mail')</label>
-                                <input type="email" name="email" value="{{ $user->email }}" class="form-control" placeholder="@lang('E-mail')">
+                                <input type="email" name="email" value="{{ old('email', $user->email) }}" class="form-control" placeholder="@lang('E-mail')">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label class="form-label">@lang('Mobile')</label>
+                                <input type="tel" name="primary_mobile" value="{{ old('primary_mobile', $user->primary_mobile) }}" class="form-control" placeholder="@lang('017XXXXXXXX')">
+                                @if($user->primary_mobile)
+                                    <small class="form-text {{ $user->hasVerifiedMobile() ? 'text-success' : 'text-warning' }}">
+                                        {{ $user->hasVerifiedMobile() ? __('Verified') . ' (' . $user->mobile_verified_at->format('d M Y, h:i A') . ')' : __('Unverified') }}
+                                    </small>
+                                @endif
                             </div>
                         </div>
                     </div>

@@ -31,7 +31,8 @@ class UserController extends Controller
             $keyword = $request->input('search');
             $data->where(function ($query) use ($keyword) {
                 $query->where('name', 'like', '%' . $keyword . '%')
-                    ->orWhere('email', 'like', '%' . $keyword . '%');
+                    ->orWhere('email', 'like', '%' . $keyword . '%')
+                    ->orWhere('primary_mobile', 'like', '%' . $keyword . '%');
             });
         }
 
@@ -74,13 +75,17 @@ class UserController extends Controller
      */
     public function store(Request $request)
     {
+        $primaryMobile = User::normalizeMobile($request->input('primary_mobile'));
+        $request->merge(['primary_mobile' => $primaryMobile]);
+
         $request->validate([
             'name'            => 'required|string|max:255',
             'role'            => 'required|string|max:255',
             'email'           => 'required|email|max:255|unique:users',
+            'primary_mobile'  => ['nullable', 'string', 'regex:' . User::MOBILE_REGEX, 'unique:users,primary_mobile'],
             'password'        => 'required|string|min:6|same:password_confirmation',
             'package_ends_at' => 'nullable|date',
-        ]);
+        ], User::mobileValidationMessages());
 
         $request->request->add([
             'password' => Hash::make($request->password),
@@ -121,14 +126,24 @@ class UserController extends Controller
      */
     public function update(Request $request, User $user)
     {
+        $primaryMobile = User::normalizeMobile($request->input('primary_mobile'));
+        $request->merge(['primary_mobile' => $primaryMobile]);
+
+        $primaryMobileRules = ['nullable', 'string'];
+        if ($primaryMobile !== $user->primary_mobile) {
+            $primaryMobileRules[] = 'regex:' . User::MOBILE_REGEX;
+            $primaryMobileRules[] = 'unique:users,primary_mobile,' . $user->id;
+        }
+
         $request->validate([
             'name'            => 'required|string|max:255',
             'role'            => 'required|string|max:255',
             'email'           => 'required|email|unique:users,email,' . $user->id,
+            'primary_mobile'  => $primaryMobileRules,
             'password'        => 'nullable|string|min:6|same:password_confirmation',
             'package_ends_at' => 'nullable|date',
 
-        ]);
+        ], User::mobileValidationMessages());
 
         if ($request->filled('password')) {
             $request->request->add([
@@ -139,7 +154,12 @@ class UserController extends Controller
         }
 
 
-        $user->update($request->all());
+        $data = $request->all();
+        if ($primaryMobile !== $user->primary_mobile) {
+            $data['mobile_verified_at'] = null;
+        }
+
+        $user->update($data);
 
         return redirect()->route('settings.users.edit', $user)
             ->with('success', __('Updated successfully'));

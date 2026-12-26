@@ -24,4 +24,6 @@ Route::post('/auth/reset-password', 'Api\AuthController@resetPassword');
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/auth/logout', 'Api\AuthController@logout');
     Route::get('/auth/me', 'Api\AuthController@me');
+    Route::post('/auth/mobile/verify', 'Api\AuthController@verifyMobile')->middleware('throttle:10,1');
+    Route::post('/auth/mobile/resend', 'Api\AuthController@resendMobileOtp')->middleware('throttle:6,1');
 });

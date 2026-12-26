@@ -21,6 +21,8 @@ Route::middleware('auth')->group(function () {
 
 		Route::get('localization', 'SettingsController@localization')->name('localization');
 		Route::get('email', 'SettingsController@email')->name('email');
+		Route::get('sms', 'SettingsController@sms')->name('sms');
+		Route::post('sms/send', 'SettingsController@sendBulkSms')->name('sms.send');
 		Route::get('integrations', 'SettingsController@integrations')->name('integrations');
 		Route::get('manage-ads', 'SettingsController@manageAds')->name('manage-ads');
 		// Save settings

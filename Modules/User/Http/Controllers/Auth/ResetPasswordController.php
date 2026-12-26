@@ -2,9 +2,13 @@
 
 namespace Modules\User\Http\Controllers\Auth;
 
+use Modules\User\Entities\User;
 use Modules\User\Http\Controllers\Controller;
 use Illuminate\Foundation\Auth\ResetsPasswords;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Validation\Rules;
+use Illuminate\Validation\ValidationException;
 
 class ResetPasswordController extends Controller
 {
@@ -53,5 +57,76 @@ class ResetPasswordController extends Controller
             'token' => $token,
             'email' => $request->email,
         ]);
+    }
+
+    /**
+     * Get the password reset validation rules.
+     *
+     * @return array
+     */
+    protected function rules()
+    {
+        return [
+            'token'    => 'required',
+            'email'    => 'required|string',
+            'password' => ['required', 'confirmed', Rules\Password::defaults()],
+        ];
+    }
+
+    /**
+     * Get the password reset validation error messages.
+     *
+     * @return array
+     */
+    protected function validationErrorMessages()
+    {
+        return [
+            'email.required' => __('The email or mobile number field is required.'),
+        ];
+    }
+
+    /**
+     * Resolve email or mobile number into credentials for the password broker.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return array
+     */
+    protected function credentials(Request $request)
+    {
+        $credentials = $request->only(
+            'email', 'password', 'password_confirmation', 'token'
+        );
+
+        $user = User::findByEmailOrMobile($credentials['email'] ?? null);
+        if ($user) {
+            $credentials['email'] = $user->email;
+        }
+
+        return $credentials;
+    }
+
+    /**
+     * Get the response for a failed password reset.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  string  $response
+     * @return \Illuminate\Http\RedirectResponse|\Illuminate\Http\JsonResponse
+     */
+    protected function sendResetFailedResponse(Request $request, $response)
+    {
+        $identifier = trim((string) $request->input('email'));
+        $message = ($response === Password::INVALID_USER && !filter_var($identifier, FILTER_VALIDATE_EMAIL))
+            ? __('We could not find a user with that email address or mobile number.')
+            : trans($response);
+
+        if ($request->wantsJson()) {
+            throw ValidationException::withMessages([
+                'email' => [$message],
+            ]);
+        }
+
+        return redirect()->back()
+            ->withInput($request->only('email'))
+            ->withErrors(['email' => $message]);
     }
 }

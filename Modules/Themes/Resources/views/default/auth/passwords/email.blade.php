@@ -16,9 +16,9 @@
           @endif
           <form class="actionLogin mb-2" action="{{ route('password.email') }}" method="post">
             @csrf
-            <p class="text-muted">@lang('Enter your email address and your password will be reset and email to you.')</p>
+            <p class="text-muted">@lang('Enter your email address or mobile number and we will send a password reset link to your registered email.')</p>
             <div class="form-group first">
-              <input class="form-control" type="text" name="email" placeholder="@lang('E-Mail Address')" required="">
+              <input class="form-control" type="text" name="email" value="{{ old('email') }}" placeholder="@lang('E-Mail Address or Mobile Number')" required="">
             </div>
           @if($errors->any())
           <div class="alert alert-danger">

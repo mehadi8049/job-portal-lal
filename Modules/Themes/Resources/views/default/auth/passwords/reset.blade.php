@@ -14,7 +14,7 @@
             @csrf
             <input type="hidden" name="token" value="{{ $token }}">
             <div class="form-group first">
-              <input class="form-control" type="text" name="email" value="{{ old('email') }}" placeholder="@lang('E-Mail Address')" required="">
+              <input class="form-control" type="text" name="email" value="{{ old('email', $email ?? '') }}" placeholder="@lang('E-Mail Address or Mobile Number')" required="">
             </div>
             <div class="form-group first">
               <input class="form-control" type="password" name="password" placeholder="@lang('Password')" required="">

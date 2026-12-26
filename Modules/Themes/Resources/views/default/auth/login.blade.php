@@ -11,7 +11,7 @@
           <form class="actionLogin mb-2" action="{{ route('login') }}" method="post">
             @csrf
             <div class="form-group first">
-              <input class="form-control" type="text" name="email" placeholder="@lang('E-Mail Address')" required="">
+              <input class="form-control" type="text" name="email" value="{{ old('email') }}" placeholder="@lang('E-Mail Address or Mobile Number')" required="">
             </div>
             <div class="form-group last mb-3">
               <input class="form-control" type="password" name="password" placeholder="@lang('Password')" required="">

@@ -295,6 +295,9 @@
                     <a href="{{ route('settings.companies.index') }}" class="btn btn-outline-light">
                         <i class="fas fa-building mr-1"></i> @lang('Companies')
                     </a>
+                    <a href="{{ route('settings.sms') }}" class="btn btn-outline-light">
+                        <i class="fas fa-sms mr-1"></i> @lang('Bulk SMS')
+                    </a>
                 </div>
             </div>
 
@@ -314,6 +317,14 @@
                 <div class="ad-pulse-row">
                     <span class="label">@lang('Applications')</span>
                     <span class="value">{{ $total_applicants }}</span>
+                </div>
+                <div class="ad-pulse-row">
+                    <a href="{{ route('settings.sms') }}" class="label text-white text-decoration-none">
+                        @lang('Bulk SMS') <i class="fas fa-external-link-alt ml-1" style="font-size:.65rem;opacity:.75;"></i>
+                    </a>
+                    <span class="badge {{ ($smsStatus['enabled'] ?? false) ? 'badge-success' : 'badge-secondary' }}">
+                        {{ ($smsStatus['enabled'] ?? false) ? __('ON') : __('OFF') }}
+                    </span>
                 </div>
             </div>
         </div>

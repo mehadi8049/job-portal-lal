@@ -15,16 +15,22 @@
             <div class="card">
                 <div class="card-body">
                     <div class="row">
-                        <div class="col-md-6">
+                        <div class="col-md-4">
                             <div class="form-group">
                                 <label class="form-label">@lang('Name')</label>
                                 <input type="text" name="name" value="{{ old('name') }}" class="form-control" placeholder="@lang('Name')">
                             </div>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-4">
                             <div class="form-group">
                                 <label class="form-label">@lang('E-mail')</label>
                                 <input type="email" name="email" value="{{ old('email') }}" class="form-control" placeholder="@lang('E-mail')">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label class="form-label">@lang('Mobile')</label>
+                                <input type="tel" name="primary_mobile" value="{{ old('primary_mobile') }}" class="form-control" placeholder="@lang('017XXXXXXXX')">
                             </div>
                         </div>
                     </div>

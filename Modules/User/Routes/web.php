@@ -34,6 +34,11 @@ Route::post('account-deletion', 'AccountDeletionController@submitRequest')->name
 
 
 Route::middleware('auth')->group(function () {
+    // Mobile OTP verification
+    Route::get('mobile/verify', 'Auth\MobileVerificationController@show')->name('mobile.verify.notice');
+    Route::post('mobile/verify', 'Auth\MobileVerificationController@verify')->middleware('throttle:10,1')->name('mobile.verify.submit');
+    Route::post('mobile/verify/resend', 'Auth\MobileVerificationController@resend')->middleware('throttle:6,1')->name('mobile.verify.resend');
+
     // Profile
     Route::get('accountsettings', 'UserController@accountSettings')->name('accountsettings.index');
     Route::put('accountsettings', 'UserController@accountSettingsUpdate')->name('accountsettings.update');
