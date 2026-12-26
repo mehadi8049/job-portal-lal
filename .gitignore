@@ -32,3 +32,7 @@ __MACOSX/
 /builder-source/dist/grapesjs-preset-webpage.min.css
 /builder-source/dist/grapesjs-preset-webpage.min.js
 .history/
+
+error_log
+error_log.*
+*.log
