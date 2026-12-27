@@ -76,7 +76,7 @@ class RegisterController extends Controller
             'name'           => ['required', 'string', 'max:255'],
             'role'           => ['required', 'string', 'max:15', 'in:candidate,employer'],
             'email'          => ['required', 'string', 'email', 'max:255', 'unique:users'],
-            //'primary_mobile' => ['required', 'string', 'regex:' . User::MOBILE_REGEX, 'unique:users,primary_mobile'],
+            'primary_mobile' => ['required', 'string', 'regex:' . User::MOBILE_REGEX, 'unique:users,primary_mobile'],
             'password'       => ['required', 'string', 'min:6', 'confirmed'],
         ];
         $secret = config('recaptcha.api_secret_key');
