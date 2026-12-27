@@ -22,7 +22,8 @@ class AuthController extends BaseApiController
         $validator = Validator::make($data, [
             'name'           => ['required', 'string', 'max:255'],
             'email'          => ['required', 'email', 'max:255', 'unique:users,email'],
-            'primary_mobile' => ['nullable', 'string', 'regex:' . User::MOBILE_REGEX, 'unique:users,primary_mobile'],
+            'primary_mobile' => ['nullable', 'string'],
+            //'regex:' . User::MOBILE_REGEX, 'unique:users,primary_mobile'
             'password'       => ['required', 'string', 'min:6', 'confirmed'],
             'role'           => ['required', 'string', 'in:candidate,employer'],
         ], User::mobileValidationMessages());
